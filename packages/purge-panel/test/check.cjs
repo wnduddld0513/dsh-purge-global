@@ -229,7 +229,7 @@ const test = async () => {
       1,
       "first-run welcome notice is restored into the overlay",
     );
-    assert(JSON.stringify(o.toJSON()).includes("사용자 안내"));
+    assert(JSON.stringify(o.toJSON()).includes("법적 고지 및 면책사항"));
     assert(
       !o.root
         .findAllByType("button")
@@ -244,7 +244,7 @@ const test = async () => {
     await act(async () => {
       o.root
         .findAllByType("button")
-        .find((x) => x.children.join("") === "확인하고 계속")
+        .find((x) => x.children.join("") === "동의하고 계속")
         .props.onClick();
     });
     assert.equal(dialogs().length, 0, "acknowledging closes the notice");
