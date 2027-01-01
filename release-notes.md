@@ -1,8 +1,8 @@
 # 1.9.24
 
-Profanity request prompt improvement for **dsh-purge Global**.
+Prompt improvement for **dsh-purge Global**.
 
-- Updated the bundled default prompt for profanity and insult requests.
+- Fixed incorrect judgments made during reasoning.
 
 # 1.9.23
 
