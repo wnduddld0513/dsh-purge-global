@@ -1,6 +1,6 @@
 # Maintenance, Migration, and Recovery Guide
 
-Current version **1.9.23**. Package name is `dsh-purge-community`, distributed exclusively via GitHub Releases from this repository. Internal Cordis ID `dsh-purge`, HTTP prefix `/dsh-purge/*`, and user data directories remain unchanged. See [INSTALLATION.md](INSTALLATION.md) for installation procedures.
+Current version **1.9.24**. Package name is `dsh-purge-community`, distributed exclusively via GitHub Releases from this repository. Internal Cordis ID `dsh-purge`, HTTP prefix `/dsh-purge/*`, and user data directories remain unchanged. See [INSTALLATION.md](INSTALLATION.md) for installation procedures.
 
 ## Operating Principles
 

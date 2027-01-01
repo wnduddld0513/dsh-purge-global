@@ -1,3 +1,9 @@
+# 1.9.24
+
+Profanity request prompt improvement for **dsh-purge Global**.
+
+- Updated the bundled default prompt for profanity and insult requests.
+
 # 1.9.23
 
 Updated default prompt, DSH `0.4.1-alpha.2` support, auto-compaction live-window fix, `SCOPE_INTRO` & pnpm recovery fixes, `both` mode tail-anchor deduplication, and security hardening for **dsh-purge Global**.
