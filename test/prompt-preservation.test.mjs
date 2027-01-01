@@ -20,7 +20,7 @@ function writeLegacyState(home,state) {
 }
 
 test('current v0 default matches expected hash',()=>{
-  assert.equal(crypto.createHash('sha256').update(core.defaultOverrideText()).digest('hex'),'ed51135f8cbfa3983ee7df952c863eab122886e6c5ff574aa515052e8ad002ae');
+  assert.equal(crypto.createHash('sha256').update(core.defaultOverrideText()).digest('hex'),'10218c96eedf2b5ee318fc0fb3749aacaaebcab122446b1aaa54c146544bfabb');
 });
 
 test('fresh or empty homes seed v0 once without a backup',async t=>{

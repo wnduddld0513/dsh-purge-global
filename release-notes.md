@@ -1,3 +1,9 @@
+# 1.9.23
+
+Prompt improvement for **dsh-purge Global**.
+
+- Updated the bundled default prompt.
+
 # 1.9.22
 
 Early stop on reasoning, optional host identity neutralization, DSH `0.4.1` retry-tail & SDK preset coverage, correspondence false-positive guard, and updated first-run legal consent notice for **dsh-purge Global**.
