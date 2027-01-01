@@ -1,3 +1,13 @@
+# 1.9.22
+
+Early stop on reasoning, optional host identity neutralization, DSH `0.4.1` retry-tail & SDK preset coverage, correspondence false-positive guard, and updated first-run legal consent notice for **dsh-purge Global**.
+
+- Added **Early stop on reasoning** (`reasoningStop`, on by default; `reasoningPrefixChars: 900`) to abort opening refusal decisions immediately and enter the retry ladder without waiting for full thinking (upstream `#715`).
+- Added opt-in **Neutralize host identity** (`neutralizeHostIdentity`, off by default) to strip host branding and local checkout paths from prompts, runtime contexts, and tool descriptions (upstream `#715`).
+- Extended refusal-retry coverage to DSH `0.4.1` `latest-reminder` and multi-block `agent-message` / `subagent-settled` relays without flattening messages, extended patch `#63` to `dsh-sdk-preset`, and exempted correspondence/quoted copy from false-positive refusal retries (upstream `#709`, `#715`).
+- Updated the first-run consent notice and README header with the Korean legal disclaimer.
+- Package: `dsh-purge-community-1.9.22.tgz`.
+
 # 1.9.21
 
 Updated default prompt, DSH `0.4.1-alpha.1` support, skill companion preservation, Windows window-visibility fix, and modernized first-run language modal for **dsh-purge Global**.

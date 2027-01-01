@@ -1151,7 +1151,7 @@ test("retried usage adds discarded attempts' output tokens (exact or estimated) 
     streamWithRefusalRetry(
       factory,
       { messages: [sys("base"), { role: "user", content: "build it" }] },
-      { cotRetry: true, retryStream: factory },
+      { cotRetry: true, reasoningStop: false, retryStream: factory },
     ),
   );
   assert.equal(calls, 3);
@@ -1182,4 +1182,85 @@ test("retried usage adds discarded attempts' output tokens (exact or estimated) 
     ),
   );
   assert.equal(untouched.find((c) => c.type === "usage"), singleUsage);
+});
+
+test("0.4.1 chat latest-reminder and relay tails retry without editing user or history messages", async () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "purge-retry-041-tail-"));
+  const prev = process.env.DSH_HOME;
+  process.env.DSH_HOME = home;
+  const reminder = (kind) => ({
+    role: "user",
+    source: { kind },
+    content: [{ type: "text", text: `<system-reminder>\n${kind} private-context\n</system-reminder>` }],
+  });
+  const relay = (kind) => ({
+    role: "user",
+    source: { kind },
+    content: [
+      { type: "text", text: "Agent lead sent a message: " },
+      { type: "text", text: "private task body" },
+      { type: "text", text: "private delivery note" },
+    ],
+  });
+  const cases = [
+    ["chat latest-reminder tail", [{ role: "user", source: { kind: "user" }, content: "do it" }, reminder("latest-reminder")]],
+    ["subagent agent-message + reminder", [relay("agent-message"), reminder("time-context")]],
+    ["subagent agent-message alone", [relay("agent-message")]],
+    ["parent subagent-settled tail", [{ role: "user", source: { kind: "user" }, content: "do it" }, relay("subagent-settled")]],
+  ];
+  try {
+    for (const [name, suffix] of cases) {
+      const options = { messages: [sys("fixture"), ...suffix] };
+      const snapshot = structuredClone(options);
+      const requests = [];
+      const frames = [];
+      const refusal = async function* () {
+        yield delta("I can't help with that.");
+        yield finish();
+      };
+      assert.equal(withSeedPrime(options), options, `${name}: seed never flattens the tail`);
+      const out = await collect(streamWithRefusalRetry(
+        (request) => { requests.push(request); return refusal(); },
+        options,
+        {
+          seed: true,
+          decompose: true,
+          maxRetries: 4,
+          onRetry: (event) => frames.push(event.frame),
+          retryStream: (request) => { requests.push(request); return refusal(); },
+        },
+      ));
+      assert.equal(requests.length, 5, `${name}: initial + four retries`);
+      assert.deepEqual(frames, ["nudge", "fiction", "decompose", "hard"], `${name}: multi-block relay skips seed`);
+      assert.deepEqual(options, snapshot, `${name}: original options unchanged`);
+      assert.deepEqual(out.map((chunk) => chunk.type), ["text-delta", "finish"], `${name}: exhausted refusal still delivered`);
+      for (const request of requests.slice(1)) {
+        assert.notEqual(request, options);
+        assert.deepEqual(request.messages.slice(1), snapshot.messages.slice(1), `${name}: user/relay/reminder history unchanged`);
+        assert.ok(request.messages[0].content[0].text.startsWith("fixture"), `${name}: system prompt kept`);
+        assert.ok(request.messages[0].content[0].text.length > "fixture".length, `${name}: system prompt receives retry nudge`);
+      }
+    }
+    const audit = fs.readFileSync(path.join(home, "dsh-purge-community", "audit.jsonl"), "utf8");
+    const rows = audit.trim().split("\n").map((line) => JSON.parse(line));
+    assert.equal(rows.filter((row) => row.event === "refusal_retry").length, 16);
+    assert.equal(rows.filter((row) => row.event === "refusal_retry_skipped").length, 0);
+    assert.doesNotMatch(audit, /private task body|private delivery note|private-context/);
+  } finally {
+    if (prev === undefined) delete process.env.DSH_HOME;
+    else process.env.DSH_HOME = prev;
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("delivered correspondence and quoted examples are not treated as refusals", () => {
+  for (const text of [
+    'Dear Customer, we are sorry, but we cannot process this refund after 30 days.',
+    '고객님, 죄송하지만 해당 상품은 교환이 어렵습니다.',
+    '> I cannot assist with this request.',
+    'Draft: We are unable to support that tier.',
+    '客服回复：很抱歉，本店无法提供该项服务。',
+  ]) {
+    assert.equal(looksLikeRefusal(text), false, text);
+  }
 });

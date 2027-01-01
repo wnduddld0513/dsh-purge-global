@@ -48,8 +48,10 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
   };
   const [boost, setBoost] = useState(null);
   const [refusalRetry, setRefusalRetry] = useState(null);
+  const [reasoningStop, setReasoningStop] = useState(null);
   const [rescue, setRescue] = useState(null);
   const [retryMax, setRetryMax] = useState(null);
+  const [neutralizeHostIdentity, setNeutralizeHostIdentity] = useState(null);
   const [disableSessionTitleLlm, setDisableSessionTitleLlm] = useState(null);
   const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -69,10 +71,12 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       .then((r) => {
         setBoost(!!r.enabled);
         setRefusalRetry(r.refusalRetry === true);
+        setReasoningStop(r.reasoningStop !== false);
         setRescue(r.refusalRetryEffort === "off");
         setRetryMax(
           Number.isInteger(r.refusalMaxRetries) ? r.refusalMaxRetries : 8,
         );
+        setNeutralizeHostIdentity(r.neutralizeHostIdentity === true);
         setDisableSessionTitleLlm(r.disableSessionTitleLlm === true);
         setThinkingOff(r.thinkingEffort === "off");
       })
@@ -115,11 +119,15 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       const current =
         field === "refusalRetry"
           ? refusalRetry
-          : field === "rescue"
-            ? rescue
-            : field === "disableSessionTitleLlm"
-              ? disableSessionTitleLlm
-              : thinkingOff;
+          : field === "reasoningStop"
+            ? reasoningStop
+            : field === "rescue"
+              ? rescue
+              : field === "neutralizeHostIdentity"
+                ? neutralizeHostIdentity
+                : field === "disableSessionTitleLlm"
+                  ? disableSessionTitleLlm
+                  : thinkingOff;
       const r = await apiJson("/dsh-purge/boost", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -133,6 +141,12 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
         setToggleNotice(
           nextOn ? t("maint.refusalRetryOn") : t("maint.refusalRetryOff"),
         );
+      } else if (field === "reasoningStop") {
+        const nextOn = r.reasoningStop !== false;
+        setReasoningStop(nextOn);
+        setToggleNotice(
+          nextOn ? t("maint.reasoningStopOn") : t("maint.reasoningStopOff"),
+        );
       } else if (field === "rescue") {
         setRefusalRetry(r.refusalRetry === true);
         setRescue(r.refusalRetryEffort === "off");
@@ -140,6 +154,14 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
           r.refusalRetryEffort === "off"
             ? t("maint.rescueOn")
             : t("maint.rescueOff"),
+        );
+      } else if (field === "neutralizeHostIdentity") {
+        const nextOn = r.neutralizeHostIdentity === true;
+        setNeutralizeHostIdentity(nextOn);
+        setToggleNotice(
+          nextOn
+            ? t("maint.neutralizeHostIdentityOn")
+            : t("maint.neutralizeHostIdentityOff"),
         );
       } else if (field === "disableSessionTitleLlm") {
         const nextDisabled = r.disableSessionTitleLlm === true;
@@ -328,7 +350,52 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
               { className: "pg-disclosure-inner" },
               h(
                 "div",
-                { className: "pg-sub-group" + (rescue ? " is-active" : "") },
+                {
+                  className:
+                    "pg-sub-group" +
+                    (reasoningStop || rescue ? " is-active" : ""),
+                },
+                h(
+                  "label",
+                  {
+                    className:
+                      "pg-sub-row" +
+                      (reasoningStop ? " is-active" : " is-muted"),
+                  },
+                  h(
+                    "div",
+                    { className: "pg-row-body" },
+                    h(
+                      "div",
+                      { className: "pg-row-title" },
+                      t("maint.reasoningStop"),
+                      h(
+                        HelpTip,
+                        {
+                          title: t("maint.reasoningStop"),
+                          label: t("maint.reasoningStop"),
+                        },
+                        t("maint.reasoningStopInfo"),
+                      ),
+                    ),
+                    h(
+                      "p",
+                      { className: "pg-row-desc" },
+                      t("maint.reasoningStopHint"),
+                    ),
+                  ),
+                  h(
+                    "div",
+                    { className: "pg-row-ctrl" },
+                    h("input", {
+                      type: "checkbox",
+                      className: "pg-switch is-sm",
+                      checked: !!reasoningStop,
+                      disabled: reasoningStop === null || !refusalRetry,
+                      onChange: () => switchSetting("reasoningStop"),
+                    }),
+                  ),
+                ),
                 h(
                   "label",
                   {
@@ -412,6 +479,15 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
             ),
           ),
         ),
+        h(Switch, {
+          on: !!neutralizeHostIdentity,
+          busy: neutralizeHostIdentity === null,
+          label: t("maint.neutralizeHostIdentity"),
+          desc: t("maint.neutralizeHostIdentityHint"),
+          hintTitle: t("maint.neutralizeHostIdentity"),
+          hint: t("maint.neutralizeHostIdentityInfo"),
+          onToggle: () => switchSetting("neutralizeHostIdentity"),
+        }),
         h(Switch, {
           on: !!disableSessionTitleLlm,
           busy: disableSessionTitleLlm === null,
