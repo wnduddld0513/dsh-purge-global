@@ -9,13 +9,13 @@
 | Field | Value |
 | --- | --- |
 | Plugin version | See [package.json](../package.json) and [Releases](https://github.com/wnduddld0513/dsh-purge-global/releases) |
-| Declared range | `dsh.compatibility.dsh = ">=0.2.1-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1 \|\| 0.4.0-alpha.2 \|\| 0.4.0-alpha.3 \|\| 0.4.0-rc.1 \|\| 0.4.0-rc.2 \|\| 0.4.1-alpha.1"` |
+| Declared range | `dsh.compatibility.dsh = ">=0.2.1-rc.1 <0.4.0-0 \|\| 0.4.0-alpha.1 \|\| 0.4.0-alpha.2 \|\| 0.4.0-alpha.3 \|\| 0.4.0-rc.1 \|\| 0.4.0-rc.2 \|\| 0.4.1-alpha.1 \|\| 0.4.1-alpha.2"` |
 | Supported profiles | `desktop`, `web` |
 | Per-release map | `dsh.compatibility.dshReleases` |
 
 | Host version | Status | Notes |
 | --- | --- | --- |
-| 0.4.1-alpha.1 | `compatible` | Verified on isolated macOS arm64 & Windows x64 develop archives (upstream #694/#696): signed native sidecars, 0.4.1 session mode isolation (Agent/Chat/Legacy/Minimal/Creator), desktop component version check, repeat apply, and 66-file restore. |
+| 0.4.1-alpha.1 / 0.4.1-alpha.2 | `compatible` | Verified on isolated macOS arm64 & Windows x64 develop archives (upstream #694/#696 for alpha.1, #729/#730 for alpha.2): signed native sidecars, Windows runtime digests, 0.4.1 session mode isolation (Agent/Chat/Legacy/Minimal/Creator), desktop component version check, repeat apply, and 66-file restore. |
 | 0.4.0-rc.2 | `compatible` | Verified on isolated macOS arm64 & Windows x64 stable archives (upstream #681/#683): signature verification, tamper rejection, existing session migration, repeat apply, and 67-file restore. |
 | 0.4.0-rc.1 | `compatible` | Verified on isolated macOS arm64 & Windows x64 archives (upstream #633) and Web reload/preset isolation. Desktop GUI runtime unverified. |
 | 0.4.0-alpha.3 | `compatible` | Supported since 1.9.8; checked against npm `dsh-agent-loop` and `dsh-system-prompt` alpha.3 layouts. |

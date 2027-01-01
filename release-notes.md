@@ -1,8 +1,14 @@
 # 1.9.23
 
-Prompt improvement for **dsh-purge Global**.
+Updated default prompt, DSH `0.4.1-alpha.2` support, auto-compaction live-window fix, `SCOPE_INTRO` & pnpm recovery fixes, `both` mode tail-anchor deduplication, and security hardening for **dsh-purge Global**.
 
 - Updated the bundled default prompt.
+- Verified **DSH Desktop `0.4.1-alpha.2`** (signed sidecars, Windows runtime release, compatibility declarations, and desktop component checks; upstream `#730`).
+- Fixed missing live messages after auto-compaction via rewind live-window patch `#77` and `forbid`-aware self-marking checks (upstream `#738`).
+- Fixed patch `#3` (`SCOPE_INTRO`) regex matching across `agent-instructions` and hardened pnpm host recovery (upstream `#725`).
+- Added `both` mode tail-anchor deduplication (`lib/tail-anchor.js`), unified `classifyRequestTail()`, and cleaned up retired tuning flags (upstream `#719`).
+- Unified panel access controls, added `skillRead` path boundary checks, masked stored redteam secrets (`FOFA_KEY` / `REDTEAM_VPS_KEY`), pinned bootstrap installer SHA-256 verification, suppressed stale manual-open hints on unpacked installs, and verified live Pages `index.json` SHA-256 on market publish (upstream `#727`, `#731`, `#737`).
+- Package: `dsh-purge-community-1.9.23.tgz`.
 
 # 1.9.22
 

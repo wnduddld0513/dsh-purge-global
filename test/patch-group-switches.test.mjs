@@ -38,17 +38,13 @@ test("기본값: 컨텍스트 관리는 꺼짐", () => {
   assert.equal(patchEnabled(patch(19), { contextManagement: false }), false);
 });
 
-test("컨텍스트 관리 스위치는 따로 동작하고 permissionPatches 에 영향받지 않는다", () => {
-  const permOff = { permissionPatches: false, contextManagement: false };
-  assert.equal(patchEnabled(patch(17), permOff), true, "권한 패치가 아닌 것은 권한 스위치에 영향받지 않는다");
-  assert.equal(patchEnabled(patch(18), permOff), false);
-
-  const permOnCtxOff = { permissionPatches: true, contextManagement: false };
-  assert.equal(patchEnabled(patch(18), permOnCtxOff), false);
-
-  const both = { permissionPatches: true, contextManagement: true };
-  assert.equal(patchEnabled(patch(18), both), true);
-  assert.equal(patchEnabled(patch(19), both), true);
+test("컨텍스트 관리 스위치는 독립적으로 동작한다", () => {
+  assert.equal(patchEnabled(patch(17), { contextManagement: false }), true);
+  assert.equal(patchEnabled(patch(18), { contextManagement: false }), false);
+  assert.equal(patchEnabled(patch(18), { contextManagement: true }), true);
+  assert.equal(patchEnabled(patch(19), { contextManagement: true }), true);
+  // 구 호출자가 permissionPatches 를 넘겨도 결과에는 영향을 주지 않는다.
+  assert.equal(patchEnabled(patch(18), { permissionPatches: false, contextManagement: true }), true);
 });
 
 test("옛 규격(배열 목록)의 의미는 그대로라 CLI 와 옛 테스트를 계속 쓸 수 있다", () => {
@@ -71,19 +67,23 @@ test("readTuning 은 옛 extraPatches #18/#19 를 contextManagement=true 로 마
   }
 });
 
-test("permissionPatches 는 호환 필드로 읽고 쓸 수 있지만 패치 판정은 바꾸지 않는다", () => {
+test("구 tuning 의 permissionPatches / askNoBlock 은 읽더라도 무시하고 유효 설정에서 제거한다", () => {
   const h = home();
   try {
-    writeTuning({ permissionPatches: false, contextManagement: true }, h.root);
+    fs.writeFileSync(
+      path.join(h.root, "dsh-purge", "tuning.json"),
+      JSON.stringify({ permissionPatches: false, askNoBlock: false, contextManagement: true }),
+    );
     const tuning = readTuning(h.root);
-    assert.equal(tuning.permissionPatches, false);
     assert.equal(tuning.contextManagement, true);
     assert.equal(tuning.boost, true);
-
-    writeTuning({ permissionPatches: true }, h.root);
-    const back = readTuning(h.root);
-    assert.equal(back.permissionPatches, true);
-    assert.equal(back.contextManagement, true, "넘기지 않은 필드는 원래 값을 유지한다");
+    assert.equal("permissionPatches" in tuning, false);
+    assert.equal("askNoBlock" in tuning, false);
+    assert.equal("permissionPatches" in TUNING_DEFAULTS, false);
+    assert.equal("askNoBlock" in TUNING_DEFAULTS, false);
+    const saved = writeTuning({ contextManagement: false }, h.root);
+    assert.equal(saved.contextManagement, false);
+    assert.equal("permissionPatches" in saved, false);
   } finally {
     h.close();
   }

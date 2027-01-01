@@ -36,6 +36,10 @@ test("layout notice never equates a disk archive or absent archive with loaded c
   assert.doesNotMatch(legacy, /현재 프로세스가 여전히 로드/);
   const unpacked = render({
     asar_still_sealed: false,
+    asar_handoff: {
+      phase: "complete",
+      detail: "Archive preserved. Open DSH manually to load disk patches.",
+    },
     host_layout: {
       state: "unpacked_entry",
       process: { matches_target: true },
@@ -43,9 +47,9 @@ test("layout notice never equates a disk archive or absent archive with loaded c
       disk: { archive_exists: false },
     },
   });
-  // 정상 언팩 상태에서는 불필요한 접힘 안내나 경고 배너를 노출하지 않는다
+  // 정상 언팩 상태에서는 불필요한 접힘 안내나 구형 재실행 경고 배너를 노출하지 않는다
   assert.equal(unpacked, "");
-  assert.doesNotMatch(unpacked, /<details|dshpp-warn/);
+  assert.doesNotMatch(unpacked, /<details|dshpp-warn|Open DSH manually/);
   const different = render({
     asar_still_sealed: true,
     host_layout: {
